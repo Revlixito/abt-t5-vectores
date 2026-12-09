@@ -56,34 +56,57 @@ def dimension(modelo):
 # ─── Fase 1 · Leer y trocear ────────────────────────────────────────────────
 
 
-def leer_apuntes(carpeta):
+def leer_apuntes(carpeta): #HECHOOOO
     """Lee todos los .md de `carpeta`.
 
     Devuelve un diccionario {tema: texto}, donde el tema es el nombre del
     fichero sin la extensión: {"redis": "## Índice ...", ...}.
     """
-    raise NotImplementedError("TODO fase 1")
+    
+    #ruta.stem se queda solo con la primera parte del archivo
+    #el for itera todos los archivos que acaben en .md
+    
+    return{
+        ruta.stem: ruta.read_text(encoding = "utf-8")
+        for ruta in Path(carpeta).glob("*.md")
+    }
 
 
-def trocear(texto, tamano, solape):
+def trocear(texto, tamano, solape): #HECHOOOO
     """Parte `texto` en fragmentos de como mucho `tamano` caracteres.
 
     Los últimos `solape` caracteres de cada fragmento se repiten al principio
     del siguiente. No se pierde ni un carácter del texto, y no sobra ningún
     fragmento al final. Si no se cumple 0 <= solape < tamano, ValueError.
     """
-    raise NotImplementedError("TODO fase 1")
+    if not (0 <= solape < tamano):
+        raise ValueError("El solape es mayor que el tamano o menor que 0")
+    
+    
+    inicio = 0
+    fragmentos_texto = []
+    
+    while inicio < len(texto):
+        fragmentos_texto.append(texto[inicio : inicio + tamano])
+        
+        if inicio + tamano >= len(texto):
+            break
+        
+        inicio += tamano - solape
+        
+    return fragmentos_texto
 
 
 # ─── Fase 2 · Guardar en Qdrant ─────────────────────────────────────────────
 
 
 def crear_coleccion(cliente, nombre, dim):
+    
     """Crea la colección `nombre`, vacía, para vectores de `dim` números
     comparados por coseno, con un índice de payload sobre el campo "tema".
     Si ya existía, la borra antes.
     """
-    raise NotImplementedError("TODO fase 2")
+    
 
 
 def indexar(cliente, nombre, modelo, apuntes, tamano, solape, trocea=trocear):
