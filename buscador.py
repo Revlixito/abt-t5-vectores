@@ -106,7 +106,13 @@ def crear_coleccion(cliente, nombre, dim):
     comparados por coseno, con un índice de payload sobre el campo "tema".
     Si ya existía, la borra antes.
     """
+    if cliente.collection_exists(nombre):
+        cliente.delete_collection(nombre)
+        
+    cliente.create_collection(collection_name=nombre, vectors_config=models.VectorParams(size= dim, distance=models.Distance.COSINE))
     
+    cliente.create_payload_index(collection_name=nombre, field_name="tema", field_schema=models.PayloadSchemaType.KEYWORD)
+        
 
 
 def indexar(cliente, nombre, modelo, apuntes, tamano, solape, trocea=trocear):
@@ -117,8 +123,19 @@ def indexar(cliente, nombre, modelo, apuntes, tamano, solape, trocea=trocear):
     payload con tres campos: "tema", "posicion" (el número de fragmento dentro
     de su tema, desde 0) y "texto". Indexar dos veces no duplica puntos.
     """
-    raise NotImplementedError("TODO fase 2")
+    
+    coleccion = crear_coleccion(cliente, nombre, dimension(modelo))
+    
+    puntos = []
 
+    for tema, texto in apuntes.items():
+        fragmentos = trocea(texto, tamano, solape)
+        
+        if not fragmentos:
+            continue
+        vectores = vectorizar_fragmentos(modelo, fragmentos)
+        for posicion, (fragmento, vector) in enumerate(zip(fragmentos, vectores)):
+            
 
 # ─── Fase 3 · Buscar ────────────────────────────────────────────────────────
 
